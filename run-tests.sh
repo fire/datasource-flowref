@@ -163,5 +163,10 @@ else
   echo "skip: python3 not available for TOC fixture generation"
 fi
 
+echo "== 11. round-trip oracle (lean-anvil encode -> capstone decode -> defOf) =="
+lake build roundtrip || fail "roundtrip build"
+.lake/build/bin/roundtrip | tail -1 | grep -q "round-trip OK" || fail "round-trip oracle mismatch"
+pass "anvil<->capstone round-trip: flowref defOf recovers ground truth (incl. decimal immediates)"
+
 echo
 echo "ALL TESTS PASSED"

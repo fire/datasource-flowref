@@ -34,6 +34,10 @@ require «plausible-witness-dag» from git
 require «lean-capstone» from git
   "https://github.com/fire/lean-capstone" @ "main"
 
+-- The inverse of lean-capstone: an amd64 encoder, used as a round-trip oracle for the decoder.
+require «lean-anvil» from git
+  "https://github.com/V-Sekai-fire/lean-anvil" @ "main"
+
 @[default_target] lean_lib Flowref where
   -- pick up Flowref.lean and every Flowref/*.lean submodule.
   globs := #[.one `Flowref, .submodules `Flowref]
@@ -50,3 +54,12 @@ require «lean-capstone» from git
     "-Wl,--end-group"]
     -- The ELF parser is the self-contained `<elf.h>` shim (`libelfshim` extern_lib,
     -- linked transitively) — no external library.
+
+-- Round-trip oracle: lean-anvil encodes amd64 -> Capstone decodes -> flowref's Ins/defOf must
+-- recover the ground truth. Validates the decoder + x86 pattern family against a known corpus.
+lean_exe roundtrip where
+  root := `Roundtrip
+  moreLinkArgs := #[
+    "-Wl,--start-group",
+    ".lake/packages/lean-capstone/thirdparty/capstone/lib/libcapstone.a",
+    "-Wl,--end-group"]

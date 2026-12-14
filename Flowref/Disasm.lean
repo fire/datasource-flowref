@@ -68,7 +68,7 @@ def defOf (a : A) (i : Ins) : Option (String × Int) :=
   let toks := (i.ops.splitOn ",").map (·.trimAscii.toString)
   match a with
   | .x86 => if i.mn == "mov" then match toks with
-      | [d, s] => if (s.startsWith "0x" ∨ s.startsWith "-") ∧ ¬ d.any (· == '[') then some (d, parseImm s) else none
+      | [d, s] => if (s.startsWith "0x" ∨ s.startsWith "-" ∨ (s.toList.head?).any Char.isDigit) ∧ ¬ d.any (· == '[') then some (d, parseImm s) else none
       | _ => none else none
   | .ppc => match i.mn, toks with
       | "lis", [d, im] => some (d, parseImm im * 0x10000)
